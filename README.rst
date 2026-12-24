@@ -43,6 +43,11 @@ that kind of report object. For future compatibility, consumers of the file shou
 they don't recognize, as well as ignore unknown properties/keys in JSON objects that they do know,
 as future pytest versions might enrich the objects with more properties/keys.
 
+For warnings, the ``nodeid`` field of a ``WarningMessage`` record identifies the test
+that emitted the warning. This lets consumers distinguish parametrized cases that
+warn at the same source line. When no test is associated with a warning, pytest
+provides an empty string.
+
 Compression
 ===========
 

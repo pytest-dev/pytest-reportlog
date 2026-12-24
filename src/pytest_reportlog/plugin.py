@@ -123,6 +123,7 @@ class ReportLogPlugin:
         extra_data = {
             "$report_type": "WarningMessage",
             "when": when,
+            "nodeid": nodeid,
             "location": location,
         }
         data.update(extra_data)

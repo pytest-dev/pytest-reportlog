@@ -89,6 +89,7 @@ def test_basics(testdir, tmp_path, pytestconfig):
         "$report_type": "WarningMessage",
         "category": "UserWarning",
         "when": "runtest",
+        "nodeid": "test_basics.py::test_warning",
         "message": "message",
         "lineno": 10,
         "location": None,  # seems to be hard-coded to None
@@ -160,6 +161,11 @@ def test_xdist_integration(testdir, tmp_path):
     result.stdout.fnmatch_lines("*1 failed, 2 passed, 1 warning*")
 
     lines = fn.read_text("UTF-8").splitlines()
+    [warning] = [
+        obj for obj in map(json.loads, lines) if obj["$report_type"] == "WarningMessage"
+    ]
+    assert warning["nodeid"] == "test_xdist_integration.py::test_warning"
+
     data = json.loads(lines[0])
     assert data == {
         "pytest_version": pytest.__version__,
