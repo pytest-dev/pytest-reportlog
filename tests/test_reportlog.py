@@ -167,6 +167,32 @@ def test_xdist_integration(testdir, tmp_path):
     }
 
 
+def test_non_finite_properties(pytester, tmp_path):
+    pytester.makepyfile("""
+        def test_metrics(record_property):
+            record_property("score", 0.5)
+            record_property("values", {"samples": [float("nan"), float("inf"), float("-inf")]})
+            record_property("note", "NaN or Infinity")
+    """)
+    path = tmp_path / "result.jsonl"
+    result = pytester.runpytest(f"--report-log={path}")
+    result.assert_outcomes(passed=1)
+
+    def reject_constant(token):
+        pytest.fail(f"Invalid JSON number: {token}")
+
+    reports = [
+        json.loads(line, parse_constant=reject_constant)
+        for line in path.read_text("UTF-8").splitlines()
+    ]
+    call = next(report for report in reports if report.get("when") == "call")
+    assert call["user_properties"] == [
+        ["score", 0.5],
+        ["values", {"samples": ["NaN", "Infinity", "-Infinity"]}],
+        ["note", "NaN or Infinity"],
+    ]
+
+
 def test_cleanup_unserializable():
     """Unittest for the cleanup_unserializable function"""
     good = {"x": 1, "y": ["a", "b"]}

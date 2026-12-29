@@ -55,6 +55,16 @@ def _open_filtered_writer(log_path: Path) -> TextIO:
         return log_path.open("wt", buffering=1, encoding="UTF-8")
 
 
+def _dumps(data: Dict[str, Any]) -> str:
+    try:
+        return json.dumps(data, allow_nan=False)
+    except ValueError:
+        # Python accepts NaN and infinities, but JSON Lines readers may not.
+        # Convert only numeric tokens, preserving strings and nested properties.
+        normalized = json.loads(json.dumps(data), parse_constant=str)
+        return json.dumps(normalized, allow_nan=False)
+
+
 class ReportLogPlugin:
     def __init__(self, config, log_path: Path):
         self._config = config
@@ -70,10 +80,10 @@ class ReportLogPlugin:
 
     def _write_json_data(self, data):
         try:
-            json_data = json.dumps(data)
+            json_data = _dumps(data)
         except TypeError:
             data = cleanup_unserializable(data)
-            json_data = json.dumps(data)
+            json_data = _dumps(data)
         self._file.write(json_data + "\n")
         self._file.flush()
 
