@@ -118,3 +118,8 @@ This information will be recorded in the report JSON objects under the ``user_pr
 
 Note that this nested list construct is just the JSON representation
 of a list of tuples (name-value pairs).
+
+JSON does not support non-finite numbers. The report represents floating-point
+NaN and positive and negative infinity as the strings ``"NaN"``, ``"Infinity"``
+and ``"-Infinity"``. These cannot be distinguished from literal strings with
+the same spelling.
